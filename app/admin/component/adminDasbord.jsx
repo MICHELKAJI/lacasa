@@ -2,33 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Menu,
-  X,
-  Home,
-  FileText,
-  Users,
-  Eye,
-  Edit,
-  Trash,
-  Building,
-  User as UserIcon,
-  LogOut,
-  ChevronDown,
-} from "lucide-react";
-import {
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  BarChart,
-  Bar,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  LineChart,
-} from "recharts";
+import { Menu, X, Home, FileText, Users, Eye, Edit,Trash, Building,User as UserIcon,LogOut,ChevronDown,} from "lucide-react";
+import { ResponsiveContainer, PieChart, Pie, Cell,BarChart,Bar,Line,XAxis,YAxis,Tooltip,LineChart,} from "recharts";
+import Link from "next/link";
+import {Sheet,SheetContent,SheetDescription,SheetHeader,SheetTitle,SheetTrigger,} from "@/components/ui/sheet"
+import PropertyForm from "./formProperties";
 
 // Petite util pour l'animation des chiffres
 function AnimatedNumber({ value, duration = 900, className = "" }) {
@@ -111,7 +89,7 @@ export default function ProDashboard() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-violet-600 to-violet-400 flex items-center justify-center text-white shadow-md">
-                <Home size={18} />
+              <Link href="/" className="text-xs text-gray-500"><Home size={18} /></Link>
               </div>
               <div>
                 <h3 className="text-lg font-bold">Lacasa</h3>
@@ -240,7 +218,7 @@ export default function ProDashboard() {
           <div className="sticky top-0 z-20 bg-transparent backdrop-blur-sm py-2 mb-6">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h1 className="text-2xl font-bold">Bonjour, Agent 👋</h1>
+                <h1 className="text-2xl font-bold">Bonjour, Agent</h1>
                 <p className="text-sm text-gray-500">Voici vos performances récentes</p>
               </div>
 
@@ -272,7 +250,7 @@ export default function ProDashboard() {
             {activeTab === "dashboard" && (
               <motion.section key="tab-dashboard" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.35 }}>
                 {/* Stats */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-20">
                   <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} whileHover={{ y: -6 }} className="bg-white rounded-2xl p-5 shadow-md border">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
@@ -389,7 +367,17 @@ export default function ProDashboard() {
                     <h3 className="text-lg font-semibold">Mes Offres</h3>
                     <div className="flex items-center gap-3">
                       <input className="px-3 py-2 rounded-xl border text-sm" placeholder="Rechercher..." />
-                      <button className="bg-violet-600 text-white px-4 py-2 rounded-xl">Nouvelle Offre</button>
+                      <Sheet>
+                    <SheetTrigger className='bg-violet-600 text-white px-4 py-2 rounded-xl'>Nouvelle Offre</SheetTrigger>
+                     <SheetContent>
+                        <SheetHeader>
+                        <SheetTitle>Are you absolutely sure?</SheetTitle>
+                          <SheetDescription className={"overflow-y-auto h-screen"}>
+                              <PropertyForm />
+                            </SheetDescription>
+                          </SheetHeader>
+                        </SheetContent>
+                      </Sheet>
                     </div>
                   </div>
 

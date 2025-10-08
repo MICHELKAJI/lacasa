@@ -47,8 +47,8 @@ const HeaderProperties = () => {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
-            <Link href="/" className="text-2xl font-bold text-rose-500">
-              airbnb
+            <Link href="/" className="text-xl font-bold text-purple-500">
+              Lacasa
             </Link>
           </div>
 
@@ -72,7 +72,7 @@ const HeaderProperties = () => {
               Devenez hôte
             </button>
             <button className="p-2 rounded-full hover:bg-gray-100 relative">
-              <Globe className="h-5 w-5 text-gray-700" />
+              <Link href="/admin"><Globe className="h-5 w-5 text-gray-700" /></Link>
             </button>
             
             {/* Bouton de notification */}

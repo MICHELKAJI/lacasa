@@ -1,20 +1,47 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Mail, Lock } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import useAuthStore from "@/store/authStore";
 
 export default function LoginPage() {
+  const { login, loading, error, checkSession, user } = useAuthStore();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleLogin = (e) => {
-    e.preventDefault();
-    console.log({ email, password });
-    // 🔑 Ici tu appelles ton API d'authentification
-  };
+  // Vérifier si l'utilisateur est déjà connecté au chargement
+  useEffect(() => {
+    checkSession();
+  }, [checkSession]);
 
+  // Rediriger si l'utilisateur est connecté et qu'il n'y a pas d'erreur
+  const handleLogin = async (e) => {
+    e.preventDefault();
+  
+    if (!email || !password) {
+      useAuthStore.setState({ error: 'Veuillez remplir tous les champs' });
+      return;
+    }
+  
+    try {
+      await login(email, password); // met à jour user et error dans le store
+      const state = useAuthStore.getState();
+      
+      // Redirection seulement si login réussi
+      if (state.user && !state.error) {
+        router.push("/propeties");
+      }
+    } catch (err) {
+      console.error("Erreur de connexion:", err);
+      // l'erreur est déjà gérée dans le store
+    }
+  };
+  
+  
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 p-6">
       <motion.div
@@ -32,6 +59,20 @@ export default function LoginPage() {
         >
           Lacasa
         </motion.h1>
+
+        {/* Error Message */}
+        {error && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-4 p-3 bg-red-50 text-red-600 rounded-lg text-sm flex items-center gap-2"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+            </svg>
+            {error}
+          </motion.div>
+        )}
 
         {/* Form */}
         <form onSubmit={handleLogin} className="space-y-5">
@@ -63,9 +104,22 @@ export default function LoginPage() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             type="submit"
-            className="w-full rounded-lg bg-purple-600 px-4 py-3 font-semibold text-white shadow-md hover:bg-purple-700 transition"
+            disabled={loading}
+            className={`w-full rounded-lg bg-purple-600 px-4 py-3 font-semibold text-white shadow-md hover:bg-purple-700 transition flex items-center justify-center gap-2 ${
+              loading ? 'opacity-80 cursor-not-allowed' : ''
+            }`}
           >
-            Se connecter
+            {loading ? (
+              <>
+                <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Connexion...
+              </>
+            ) : (
+              'Se connecter'
+            )}
           </motion.button>
         </form>
 
